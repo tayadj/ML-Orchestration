@@ -1,0 +1,53 @@
+services:
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fastapi
+    command: python main.py
+    ports:
+      - "10000:10000"
+
+  postgres:
+    image: postgres:18
+    container_name: postgres
+    ports:
+      - "10001:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./storage/V001_initialization.up.sql:/docker-entrypoint-initdb.d/V001_initialization.up.sql
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: database
+
+  airflow:
+    image: apache/airflow:slim-3.2.0
+    container_name: airflow
+    command: standalone
+    ports:
+      - "10002:8080"
+    volumes:
+      - ./orchestration:/opt/airflow/dags
+    environment:
+      AIRFLOW_CONN_POSTGRES: postgres://user:password@postgres:5432/database
+      _PIP_ADDITIONAL_REQUIREMENTS: "apache-airflow-providers-postgres==6.6.3 mlflow==3.12.0 numpy==2.4.4 pandas==2.3.3 scikit-learn==1.8.0"
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.10.0
+    container_name: mlflow
+    command: mlflow server --host 0.0.0.0
+    ports:
+      - "10003:5000"
+    volumes:
+      - mlflow:/mlartifacts
+    environment:
+      MLFLOW_SERVER_ALLOWED_HOSTS: "*"
+
+volumes:
+
+  postgres:
+
+  mlflow:
+  

@@ -1,0 +1,9 @@
+# Storage
+.DS_Store
+
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
